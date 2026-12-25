@@ -25,10 +25,115 @@
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 // const USER_ID = "ก้อง";
 
+
+import { useState } from "react";
+import type { Equipment } from "./types";
+
+import { loadItems, saveItems } from "./data/store";
+
+import {
+  listAvailable,
+  addItem,
+  borrowItem,
+  returnItem,
+  removeItem,
+} from "./domain/borrowRules";
+
+import EquipmentList from "./components/EquipmentList";
+import AddForm from "./components/AddForm";
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
+
+const USER_ID = "ก้อง";
+
 export default function App() {
+  const [items, setItems] = useState<Equipment[]>(loadItems);
+  const [message, setMessage] = useState("");
+  const [open, setOpen] = useState(true);
+
+  const availableCount = listAvailable(items).length;
+
+  useDocumentTitle(`ว่าง ${availableCount} ชิ้น`);
+
+  function handleBorrow(id: number) {
+    try {
+      const updatedItems = borrowItem(items, id, USER_ID);
+      setItems(updatedItems);
+      saveItems(updatedItems);
+      setMessage("");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "เกิดข้อผิดพลาด"
+      );
+    }
+  }
+
+  function handleReturn(id: number) {
+    try {
+      const updatedItems = returnItem(items, id);
+      setItems(updatedItems);
+      saveItems(updatedItems);
+      setMessage("");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "เกิดข้อผิดพลาด"
+      );
+    }
+  }
+
+  function handleRemove(id: number) {
+    try {
+      const updatedItems = removeItem(items, id);
+      setItems(updatedItems);
+      saveItems(updatedItems);
+      setMessage("");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "เกิดข้อผิดพลาด"
+      );
+    }
+  }
+
+  function handleAdd(name: string): boolean {
+    try {
+      const updatedItems = addItem(items, name);
+      setItems(updatedItems);
+      saveItems(updatedItems);
+      setMessage("");
+      return true;
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "เกิดข้อผิดพลาด"
+      );
+      return false;
+    }
+  }
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
+      </p>
+
+      {message && (
+        <p role="alert">{message}</p>
+      )}
+
+      <button onClick={() => setOpen(!open)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+
+      {open && (
+        <AddForm onAdd={handleAdd} />
+      )}
+
+      <EquipmentList
+        items={items}
+        onBorrow={handleBorrow}
+        onReturn={handleReturn}
+        onRemove={handleRemove}
+      />
     </main>
   );
 }

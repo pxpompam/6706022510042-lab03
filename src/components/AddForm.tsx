@@ -8,6 +8,35 @@
 //     ได้ true (เพิ่มสำเร็จ) จึงล้างช่อง
 //   - ปุ่มส่งฟอร์มชื่อ "เพิ่ม"
 
-export function AddForm() {
-  return null;
+
+import { useState } from "react";
+
+type AddFormProps = {
+  onAdd: (name: string) => void;
+};
+
+export default function AddForm({ onAdd }: AddFormProps) {
+  const [name, setName] = useState("");
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    onAdd(name);
+    setName("");
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <h2>เพิ่มอุปกรณ์</h2>
+
+      <input
+        type="text"
+        placeholder="กรอกชื่ออุปกรณ์"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+
+      <button type="submit">เพิ่มอุปกรณ์</button>
+    </form>
+  );
 }
